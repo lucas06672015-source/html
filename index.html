@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Criador de HTML Online</title>
+  <meta name="theme-color" content="#0d9488">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.json">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Configura a cor de destaque única (teal) */
+    .highlight {
+      @apply text-teal-600;
+    }
+  </style>
+
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <header class="bg-white shadow-sm py-4">
+    <h1 class="text-3xl font-bold text-center highlight">Criador de HTML Online</h1>
+  </header>
+
+  <main class="flex-1 container mx-auto p-4 flex flex-col md:flex-row gap-4">
+    <!-- Editor -->
+    <section class="flex-1 flex flex-col">
+      <label for="html-editor" class="mb-2 text-lg font-medium highlight">Código HTML</label>
+      <textarea id="html-editor" class="flex-1 p-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none min-h-[200px]" placeholder="Digite seu HTML aqui..."></textarea>
+      <div class="mt-2 flex gap-2">
+        <button id="clear-btn" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium py-2 rounded-lg transition">Limpar</button>
+        <button id="download-btn" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-medium py-2 rounded-lg transition">Baixar .html</button>
+      </div>
+    </section>
+
+    <!-- Preview -->
+    <section class="flex-1 flex flex-col">
+      <label class="mb-2 text-lg font-medium highlight">Pré-visualização</label>
+      <iframe id="preview-frame" class="flex-1 border border-gray-300 rounded-lg bg-white" sandbox="allow-scripts allow-same-origin"></iframe>
+    </section>
+  </main>
+
+  <footer class="bg-white text-center py-4 text-sm text-gray-600">
+    © <span id="year"></span> Criador de HTML Online – Todos os direitos reservados.
+  </footer>
+
+  <script>
+    // Atualiza o ano no rodapé
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const editor = document.getElementById('html-editor');
+    const preview = document.getElementById('preview-frame');
+    const clearBtn = document.getElementById('clear-btn');
+    const downloadBtn = document.getElementById('download-btn');
+
+    // Função para atualizar o preview
+    function updatePreview() {
+      const code = editor.value;
+      // Usa srcdoc para renderizar o HTML digitado
+      preview.srcdoc = code;
+    }
+
+    // Atualiza em tempo real
+    editor.addEventListener('input', updatePreview);
+
+    // Botão limpar
+    clearBtn.addEventListener('click', () => {
+      editor.value = '';
+      updatePreview();
+    });
+
+    // Botão download
+    downloadBtn.addEventListener('click', () => {
+      const code = editor.value || '<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n  <meta charset="UTF-8">\n  <title>Documento</title>\n</head>\n<body>\n  <h1>Olá, mundo!</h1>\n</body>\n</html>';
+      const blob = new Blob([code], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Inicializa preview vazio
+    updatePreview();
+
+    // Registro do Service Worker (PWA)
+    if (location.protocol === 'https:') {
+      try {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('Service Worker registrado:', reg.scope))
+          .catch(err => console.error('Falha ao registrar Service Worker:', err));
+      } catch (e) {
+        console.error('Erro ao registrar Service Worker:', e);
+      }
+    }
+  </script>
+</body>
+</html>
